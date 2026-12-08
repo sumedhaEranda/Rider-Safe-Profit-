@@ -25,8 +25,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="dashboard">Dashboard</button>
     <button class="tab" data-tab="scan">Scan offer</button>
-    <button class="tab" data-tab="order">Add order</button>
-    <button class="tab" data-tab="expenses">Expenses</button>
+    <button class="tab" data-tab="finance">Income & Expenses</button>
     <button class="tab" data-tab="history">History</button>
   </nav>
 
@@ -107,35 +106,46 @@
       <button class="primary" id="saveSettings">Save settings</button>
     </article>
   </section>
-  <section id="order" class="panel">
+  <section id="finance" class="panel">
     <article class="card">
-      <h2>Record completed order</h2>
+      <h2>Record income</h2>
+      <p class="muted">Add completed Uber Eats / Uber Moto orders and the amount you received.</p>
       <form id="orderForm">
         <label>Date<input id="orderDate" type="date" required></label>
         <div class="grid2">
-          <label>Payment received (Rs.)<input id="orderPay" type="number" min="0" step="0.01" required placeholder="350"></label>
+          <label>Income received (Rs.)<input id="orderPay" type="number" min="0" step="0.01" required placeholder="350"></label>
           <label>Distance (km)<input id="orderDistance" type="number" min="0.1" step="0.1" required placeholder="8.5"></label>
         </div>
-        <label>Note (optional)<input id="orderNote" type="text" placeholder="Pickup / delivery details"></label>
-        <div class="result" id="orderEstimate">Estimated profit will appear here.</div>
-        <button class="primary" type="submit">Save order</button>
+        <label>Note (optional)<input id="orderNote" type="text" placeholder="Delivery / trip details"></label>
+        <div class="result" id="orderEstimate">Estimated order profit will appear here.</div>
+        <button class="primary" type="submit">Save income</button>
       </form>
     </article>
-  </section>
-  <section id="expenses" class="panel">
+
     <article class="card">
-      <h2>Add daily expense</h2>
+      <h2>Record expenses</h2>
+      <p class="muted">Record the money you actually spend while working.</p>
       <form id="expenseForm">
         <label>Date<input id="expenseDate" type="date" required></label>
         <div class="grid2">
-          <label>Category<select id="expenseCategory"><option>Fuel</option><option>Food & Drinks</option><option>Parking</option><option>Maintenance</option><option>Other</option></select></label>
+          <label>Expense category
+            <select id="expenseCategory">
+              <option>Fuel</option>
+              <option>Food & Drinks</option>
+              <option>Parking</option>
+              <option>Maintenance</option>
+              <option>Phone / Data</option>
+              <option>Other</option>
+            </select>
+          </label>
           <label>Amount (Rs.)<input id="expenseAmount" type="number" min="0" step="0.01" required placeholder="500"></label>
         </div>
-        <label>Note (optional)<input id="expenseNote" type="text" placeholder="What was this expense for?"></label>
+        <label>Note (optional)<input id="expenseNote" type="text" placeholder="What did you spend on?"></label>
         <button class="primary" type="submit">Save expense</button>
       </form>
     </article>
-    <p class="hint">Daily net profit uses the expenses you enter here. Order estimates are shown separately; do not enter estimated fuel again as an actual expense unless you really paid it.</p>
+
+    <p class="hint">Your dashboard calculates net profit as recorded income minus recorded expenses. Add only real expenses here. The order calculator's estimated fuel and maintenance costs are shown separately, so you do not accidentally count them twice.</p>
   </section>
   <section id="history" class="panel">
     <article class="card">
