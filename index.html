@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
   <title>Rider Safe Profit</title>
+<style>.ledger-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}.ledger-card{background:#fff;border:1px solid #e8ebf1;border-radius:14px;padding:13px;min-width:0}.ledger-card .kicker{font-size:11px;color:#7b8798}.ledger-card .amount{font-size:20px;overflow-wrap:anywhere}.ledger-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.ledger-grid .card{margin:0}.ledger-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.ledger-filters label{margin:0}.ledger-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;font-size:12px}.ledger-table{min-width:720px}.ledger-actions{display:flex;gap:5px}.ledger-actions button{margin:0;padding:7px 9px;font-size:11px}.ledger-edit{background:#edf1f8;color:#26364c}.ledger-filters input,.ledger-filters select{width:100%}@media(max-width:700px){.ledger-grid{grid-template-columns:1fr}.ledger-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-card .amount{font-size:16px}}</style>
 </head>
 <body>
 <header>
@@ -25,7 +26,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="dashboard">Dashboard</button>
     <button class="tab" data-tab="scan">Scan offer</button>
-    <button class="tab" data-tab="finance">Income & Expenses</button>
+    <button class="tab" data-tab="records">Income & Expense Records</button>
     <button class="tab" data-tab="history">History</button>
   </nav>
 
@@ -106,7 +107,7 @@
       <button class="primary" id="saveSettings">Save settings</button>
     </article>
   </section>
-  <section id="finance" class="panel">
+  <section id="finance" class="panel" hidden>
     <article class="card">
       <h2>Record income</h2>
       <p class="muted">Add completed Uber Eats / Uber Moto orders and the amount you received.</p>
@@ -147,6 +148,33 @@
 
     <p class="hint">Your dashboard calculates net profit as recorded income minus recorded expenses. Add only real expenses here. The order calculator's estimated fuel and maintenance costs are shown separately, so you do not accidentally count them twice.</p>
   </section>
+  <section id="records" class="panel">
+    <section class="ledger-summary">
+      <div class="ledger-card"><div class="kicker">Today's income</div><div class="amount positive" id="lrTodayIncome">Rs. 0.00</div></div>
+      <div class="ledger-card"><div class="kicker">Today's expenses</div><div class="amount negative" id="lrTodayExpense">Rs. 0.00</div></div>
+      <div class="ledger-card"><div class="kicker">Today's net profit</div><div class="amount" id="lrTodayProfit">Rs. 0.00</div></div>
+      <div class="ledger-card"><div class="kicker">This month's net profit</div><div class="amount" id="lrMonthProfit">Rs. 0.00</div></div>
+    </section>
+    <section class="ledger-grid">
+      <article class="card"><h2>➕ Record income</h2><form id="lrIncomeForm">
+        <label>Date<input type="date" id="lrIncomeDate" required></label>
+        <div class="grid2"><label>Amount (Rs.)<input type="number" id="lrIncomeAmount" min="0.01" step="0.01" required></label><label>Category<select id="lrIncomeCategory"><option>Delivery Earnings</option><option>Tips</option><option>Incentives / Bonus</option><option>Other</option></select></label></div>
+        <div class="grid2"><label>Deliveries<input type="number" id="lrDeliveries" min="0" step="1"></label><label>Note<input id="lrIncomeNote" placeholder="Optional details"></label></div>
+        <button class="primary" type="submit">Save income</button></form></article>
+      <article class="card"><h2>➖ Record expense</h2><form id="lrExpenseForm">
+        <label>Date<input type="date" id="lrExpenseDate" required></label>
+        <div class="grid2"><label>Amount (Rs.)<input type="number" id="lrExpenseAmount" min="0.01" step="0.01" required></label><label>Category<select id="lrExpenseCategory"><option>Fuel</option><option>Vehicle Maintenance</option><option>Food & Drinks</option><option>Mobile Data / Calls</option><option>Parking</option><option>Other</option></select></label></div>
+        <div class="grid2"><label>Distance (km)<input type="number" id="lrDistance" min="0" step="0.1"></label><label>Note<input id="lrExpenseNote" placeholder="Optional details"></label></div>
+        <button class="primary" type="submit">Save expense</button></form></article>
+    </section>
+    <article class="card"><h2>📊 Reports & transactions</h2>
+      <div class="ledger-filters"><label>Month<input type="month" id="lrFilterMonth"></label><label>Type<select id="lrFilterType"><option value="all">All transactions</option><option value="income">Income only</option><option value="expense">Expenses only</option></select></label><label>Category<select id="lrFilterCategory"><option value="all">All categories</option></select></label><label>Search<input type="search" id="lrLedgerSearch" placeholder="Search category, date or note"></label></div>
+      <div class="ledger-summary"><div class="ledger-card"><div class="kicker">Selected income</div><div class="amount positive" id="lrPeriodIncome">Rs. 0.00</div></div><div class="ledger-card"><div class="kicker">Selected expenses</div><div class="amount negative" id="lrPeriodExpense">Rs. 0.00</div></div><div class="ledger-card"><div class="kicker">Selected net profit</div><div class="amount" id="lrPeriodProfit">Rs. 0.00</div></div><div class="ledger-card"><div class="kicker">Total deliveries</div><div class="amount" id="lrPeriodDeliveries">0</div></div></div>
+      <div class="ledger-toolbar"><span id="lrFilteredSummary">0 transactions</span><div class="actions"><button class="secondary" id="lrExportBtn" type="button">Export CSV</button><button class="secondary" id="lrImportBtn" type="button">Import CSV backup</button><button class="secondary" id="lrClearFilter" type="button">Clear filters</button><input id="lrImportFile" type="file" accept=".csv,text/csv" hidden></div></div>
+      <div class="table-wrap"><table class="ledger-table"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Details</th><th>Actions</th></tr></thead><tbody id="lrTransactionRows"></tbody></table></div><div class="empty" id="lrEmptyState">No transactions found.</div>
+      <p class="hint">Records are saved in this browser. Export CSV regularly for backup. Import checks duplicates before adding records.</p>
+    </article>
+  </section>
   <section id="history" class="panel">
     <article class="card">
       <div class="heading-row"><h2>Recent activity</h2><button class="secondary" id="exportCsv">Export CSV</button></div>
@@ -157,5 +185,33 @@
 </main>
 <footer>Private local tracker • Data stays in this browser unless you export it.</footer>
 <script src="app.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),key='riderTrackerEntries';
+ const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10),thisMonth=today.slice(0,7);
+ let entries=[];try{const v=JSON.parse(localStorage.getItem(key)||'[]');entries=Array.isArray(v)?v:[]}catch(e){}
+ const money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const save=()=>localStorage.setItem(key,JSON.stringify(entries));
+ const sum=(a,t)=>a.filter(x=>x.type===t).reduce((s,x)=>s+Number(x.amount||0),0);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ $('incomeDate').value=today;$('expenseDate').value=today;$('filterMonth').value=thisMonth;
+ function refreshCategories(){let el=$('filterCategory'),old=el.value||'all',cats=[...new Set(entries.map(x=>String(x.category||'Other')))].sort();el.innerHTML='<option value="all">All categories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');el.value=cats.includes(old)?old:'all'}
+ function render(){let month=$('filterMonth').value||thisMonth,type=$('filterType').value,cat=$('filterCategory').value,q=$('ledgerSearch').value.trim().toLowerCase();
+ let td=entries.filter(x=>x.date===today),ti=sum(td,'income'),te=sum(td,'expense'),tp=ti-te,tm=entries.filter(x=>String(x.date||'').startsWith(thisMonth)),mp=sum(tm,'income')-sum(tm,'expense');
+ $('todayIncome').textContent=money(ti);$('todayExpense').textContent=money(te);$('todayProfit').textContent=money(tp);$('todayProfit').className='amount '+(tp>=0?'positive':'negative');$('monthProfit').textContent=money(mp);$('monthProfit').className='amount '+(mp>=0?'positive':'negative');
+ let period=entries.filter(x=>String(x.date||'').startsWith(month)),pi=sum(period,'income'),pe=sum(period,'expense'),pp=pi-pe;$('periodIncome').textContent=money(pi);$('periodExpense').textContent=money(pe);$('periodProfit').textContent=money(pp);$('periodProfit').className='amount '+(pp>=0?'positive':'negative');$('periodDeliveries').textContent=period.reduce((s,x)=>s+(x.type==='income'?Number(x.deliveries||0):0),0);
+ let shown=entries.filter(x=>String(x.date||'').startsWith(month)&&(type==='all'||x.type===type)&&(cat==='all'||String(x.category||'Other')===cat)&&(!q||`${x.category||''} ${x.note||''} ${x.date||''}`.toLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.id)-Number(a.id));
+ $('filteredSummary').textContent=`${shown.length} transactions · Income ${money(sum(shown,'income'))} · Expenses ${money(sum(shown,'expense'))} · Net ${money(sum(shown,'income')-sum(shown,'expense'))}`;
+ $('transactionRows').innerHTML=shown.map(x=>`<tr><td>${esc(x.date)}</td><td><span class="pill ${x.type==='expense'?'out':''}">${x.type==='income'?'Income':'Expense'}</span></td><td>${esc(x.category||'Other')}</td><td>${money(x.amount)}</td><td>${esc(x.note||'')}${x.deliveries?` · ${esc(x.deliveries)} deliveries`:''}${x.distance?` · ${esc(x.distance)} km`:''}</td><td><div class="ledger-actions"><button type="button" class="ledger-edit" data-edit="${Number(x.id)}">Edit</button><button type="button" class="danger" data-delete="${Number(x.id)}">Delete</button></div></td></tr>`).join('');$('emptyState').style.display=shown.length?'none':'block'}
+ $('incomeForm').addEventListener('submit',e=>{e.preventDefault();entries.push({id:Date.now(),type:'income',date:$('incomeDate').value,amount:Number($('incomeAmount').value),category:$('incomeCategory').value,deliveries:Number($('deliveries').value)||0,distance:0,note:$('incomeNote').value.trim()});save();e.target.reset();$('incomeDate').value=today;refreshCategories();render()});
+ $('expenseForm').addEventListener('submit',e=>{e.preventDefault();entries.push({id:Date.now(),type:'expense',date:$('expenseDate').value,amount:Number($('expenseAmount').value),category:$('expenseCategory').value,deliveries:0,distance:Number($('distance').value)||0,note:$('expenseNote').value.trim()});save();e.target.reset();$('expenseDate').value=today;refreshCategories();render()});
+ $('transactionRows').addEventListener('click',e=>{let d=e.target.closest('[data-delete]'),b=e.target.closest('[data-edit]');if(d){let id=Number(d.dataset.delete);if(confirm('Delete this transaction?')){entries=entries.filter(x=>Number(x.id)!==id);save();refreshCategories();render()}return}if(b){let x=entries.find(v=>Number(v.id)===Number(b.dataset.edit));if(!x)return;let date=prompt('Date (YYYY-MM-DD):',x.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date.trim()))return alert('Use YYYY-MM-DD date format.');let amt=prompt('Amount (Rs.):',x.amount);if(amt===null)return;let amount=Number(amt);if(!Number.isFinite(amount)||amount<=0)return alert('Enter a valid amount.');let category=prompt('Category:',x.category||'Other');if(category===null)return;let note=prompt('Note:',x.note||'');if(note===null)return;x.date=date.trim();x.amount=amount;x.category=category.trim()||'Other';x.note=note.trim();save();refreshCategories();render()}});
+ function parseCSV(s){let rows=[],row=[],f='',q=false;for(let i=0;i<s.length;i++){let c=s[i],n=s[i+1];if(q){if(c==='"'&&n==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+ const sig=x=>[x.date,x.type,x.category,Number(x.amount),Number(x.deliveries||0),Number(x.distance||0),String(x.note||'').trim()].join('|').toLowerCase();
+ $('importBtn').onclick=()=>$('importFile').click();$('importFile').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{let rows=parseCSV((await file.text()).replace(/^\uFEFF/,''));if(rows.length<2)throw Error('No CSV rows found');let h=rows[0].map(x=>x.trim().toLowerCase()),col=n=>h.indexOf(n.toLowerCase());if(['date','type','category','amount lkr'].some(n=>col(n)<0))throw Error('Unsupported Rider Tracker CSV format');let incoming=[];for(let r of rows.slice(1)){let date=(r[col('date')]||'').trim(),type=(r[col('type')]||'').trim().toLowerCase(),amount=Number(r[col('amount lkr')]);if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&['income','expense'].includes(type)&&Number.isFinite(amount)&&amount>0)incoming.push({id:Date.now()+incoming.length+Math.floor(Math.random()*1e6),date,type,category:(r[col('category')]||'Other').trim(),amount,deliveries:col('deliveries')>=0?Number(r[col('deliveries')])||0:0,distance:col('distance km')>=0?Number(r[col('distance km')])||0:0,note:col('note')>=0?(r[col('note')]||'').trim():''})}if(!incoming.length)throw Error('No valid transactions found');let have=new Set(entries.map(sig)),fresh=incoming.filter(x=>!have.has(sig(x))),dupes=incoming.length-fresh.length;if(!fresh.length)alert('All rows already exist');else if(confirm(`Found ${incoming.length} rows. Import ${fresh.length} new rows? ${dupes} duplicates will be skipped.`)){entries.push(...fresh);save();refreshCategories();render();alert(`Imported ${fresh.length} transactions`)}}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}});
+ $('exportBtn').onclick=()=>{let rows=[['Date','Type','Category','Amount LKR','Deliveries','Distance km','Note'],...entries.map(x=>[x.date,x.type,x.category,x.amount,x.deliveries||'',x.distance||'',x.note||''])],csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rider-income-expenses.csv';a.click();URL.revokeObjectURL(url)};
+ $('filterMonth').onchange=render;$('filterType').onchange=render;$('filterCategory').onchange=render;$('ledgerSearch').oninput=render;$('clearFilter').onclick=()=>{$('filterMonth').value=thisMonth;$('filterType').value='all';$('filterCategory').value='all';$('ledgerSearch').value='';render()};refreshCategories();render();
+})();
+</script>
 </body>
 </html>
